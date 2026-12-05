@@ -1,0 +1,3 @@
+# Built site is deployed to the Plesk vhost of docs.personauth.com; only the
+# pinned generator version is part of the delivery.
+mkdocs-material==9.7.1

@@ -1,0 +1,69 @@
+# Deploy docs.personauth.com (Plesk vhost)
+
+Target: the Plesk server that already serves `personauth.com`
+(`docs.personauth.com` → `217.160.250.222`). The documentation is a static site;
+Plesk only has to serve files and hold a certificate.
+
+## 1. Create the subdomain
+
+Plesk → **Websites & Domains** → `personauth.com` → **Add Subdomain**:
+
+| Field | Value |
+| --- | --- |
+| Subdomain | `docs` |
+| Document root | `docs.personauth.com/httpdocs` (leave the prefilled value) |
+| PHP support | **none** (static site) |
+
+The DNS record `docs.personauth.com → 217.160.250.222` already exists; do not
+create a second one.
+
+## 2. Serve clean URLs
+
+Plesk → `docs.personauth.com` → **Apache & nginx Settings** → *Additional nginx
+directives*, then paste the contents of
+[nginx-personauth-docs.conf](nginx-personauth-docs.conf).
+
+Without it Plesk does not resolve `/oidc` to the generated `/oidc/index.html`
+and answers 404.
+
+## 3. Certificate
+
+Plesk → `docs.personauth.com` → **SSL/TLS Certificates** →
+
+1. **Install a free Let's Encrypt certificate** (the domain already resolves to
+   this server, so the HTTP-01 challenge succeeds).
+2. Enable **Redirect from HTTP to HTTPS**.
+3. Optional: enable HSTS once the certificate renews automatically.
+
+Verify:
+
+```bash
+curl -sI https://docs.personauth.com/ | head -3      # 200, not the Plesk default page
+curl -s  https://docs.personauth.com/oidc | head -3  # clean URL works
+```
+
+## 4. Upload the built site
+
+```bash
+make build                                  # produces site/
+DEPLOY_HOST=docs.personauth.com \
+DEPLOY_USER=<plesk-user> \
+DEPLOY_PATH=/var/www/vhosts/personauth.com/docs.personauth.com/httpdocs \
+./deploy/deploy-docs.sh --apply
+```
+
+`deploy-docs.sh` defaults to a **dry run**; `--apply` uploads with `rsync
+--delete` so removed pages disappear. It refuses to run when `site/` is missing
+or empty, which prevents wiping the live root with an unbuilt tree.
+
+## 5. Link from the portal
+
+The menu entry on `personauth.com` is part of the `personauth-com` repository
+(`app/lib/Portal.php`, href `https://docs.personauth.com`). It is deployed with the
+portal, not with this repository.
+
+## Rollback
+
+The previous upload stays in place until the next `--apply`. To roll back, check
+out the previous commit of `personauth/docs`, run `make build` and upload again.
+There is no runtime state on the server to restore.

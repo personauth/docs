@@ -1,0 +1,81 @@
+# Security and limits
+
+personauth removes the most common account risk — there is no password to reuse,
+phish or crack. Everything else is bounded by explicit limits.
+
+## One-time e-mail codes
+
+| Property | Value |
+| --- | --- |
+| Code length | **8 digits** (100 000 000 combinations per code) |
+| Lifetime | **900 s** (15 min) |
+| Codes per e-mail address per hour | **3** |
+| Codes per client IP per hour | **5** |
+| Wrong attempts per code before it burns | **5** |
+| Failed attempts per IP in a 900 s window | **20** |
+| Comparison | constant-time (`hash_equals`) |
+| Storage | SHA-256 of `email:code` — the store itself is a secret and must never be exposed |
+
+Only the newest unused, unexpired code for an address is accepted. A correct
+code is consumed exactly once.
+
+## Device grant
+
+| Property | Value |
+| --- | --- |
+| Device code lifetime | **600 s** |
+| Poll interval | **5 s** |
+| Device flows per IP per hour | **10** |
+| User-code alphabet | `BCDFGHJKLMNPQRSTVWXZ23456789` (no `0/O`, `1/I`, no vowels) |
+| Client authentication | `none` (public client) |
+
+## Tokens and codes
+
+| Artifact | Lifetime | Replay protection |
+| --- | --- | --- |
+| Authorization code | 120 s | single use (`used` flag) |
+| Web access token | 3 600 s | revocable, `client_id` bound |
+| Device access token | 2 592 000 s (30 days) | revocable, `client_id` bound |
+| Portal session cookie | 2 592 000 s (30 days) | server-side session record |
+
+Access tokens are opaque and stored only as a SHA-256 hash. `/oauth/userinfo`
+rejects a token that is revoked or expired, and a token minted for another client
+is refused.
+
+## Revocation
+
+```http
+POST /oauth/revoke
+Content-Type: application/x-www-form-urlencoded
+
+token=<access token>&client_id=lockerless-cli
+```
+
+Revocation marks the token unusable immediately. Log out a lost CLI or agent by
+revoking its device token; there is no other way to shorten its 30-day life.
+
+## Transport and exposure
+
+- Serve everything over HTTPS. personauth.com terminates TLS for
+  `personauth.com` and `docs.personauth.com`.
+- `robots.txt` disallows `/oauth/` and `/device`, so crawlers stay out of the
+  protocol and approval pages.
+- The client secret exists only in a confidential client's environment; public
+  clients and device grants never use one.
+
+## What you must do on your side
+
+| Requirement | Reason |
+| --- | --- |
+| Compare `state` before exchanging the code | blocks login CSRF |
+| Send the exact registered `redirect_uri` | prevents an open redirect |
+| Keep the `code_verifier` server-side or in `sessionStorage` | PKCE is the only proof of possession for public clients |
+| Store access tokens with owner-only permissions or in the keychain | a bearer token is as sensitive as a password |
+| Call `/oauth/revoke` on logout | tokens live up to 30 days |
+| Reject a response whose `iss` is not `https://personauth.com` | prevents issuer mix-up |
+
+## Reporting a problem
+
+Send security reports to the personauth operator (see the organisation profile at
+[github.com/personauth](https://github.com/personauth)) rather than opening a
+public issue with exploit details.

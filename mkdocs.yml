@@ -1,0 +1,68 @@
+site_name: personauth docs
+site_url: https://docs.personauth.com/
+site_description: personauth identity provider — OIDC with PKCE, RFC 8628 device grant, e-mail one-time codes
+site_author: personauth
+repo_url: https://github.com/personauth/docs
+repo_name: personauth/docs
+edit_uri: edit/main/docs/
+copyright: personauth.com — one sign-in for the Heyasa ecosystem
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Overview: index.md
+  - OIDC provider: oidc.md
+  - Device login (RFC 8628): device-grant.md
+  - Clients:
+      - PHP: clients/php.md
+      - JavaScript: clients/javascript.md
+      - Python: clients/python.md
+  - Security and limits: security.md
+  - FAQ: faq.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.details
+
+plugins:
+  - search
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
