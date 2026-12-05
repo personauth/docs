@@ -27,6 +27,18 @@ Your application keeps only its own session.
 
 </div>
 
+## How the pieces fit
+
+```mermaid
+flowchart LR
+    person["person"] -- "one-time e-mail code" --> PA["personauth.com"]
+    PA -- "OIDC + PKCE" --> web["website session"]
+    PA -- "device grant<br/>XXXX-XXXX approved once" --> cli["CLI / agent"]
+    web -. "trusts sub + email" .-> app["application"]
+    cli -. "bearer token (30 days)" .-> app
+    PA -. "no passwords stored anywhere" .-> person
+```
+
 ## Endpoints at a glance
 
 | Purpose | URL |
