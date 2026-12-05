@@ -1,8 +1,26 @@
 # docs.personauth.com
 
-**Personauth** is the identity provider for the Heyasa ecosystem: e-mail based accounts, an OIDC
-provider with PKCE for web applications and an RFC 8628 device grant for CLIs and agents. Applications
-keep their own session; codes, mail delivery and accounts stay here.
+Static documentation for **Personauth** — the OIDC provider and RFC 8628 device grant for the Heyasa
+ecosystem. Every fact here is taken from the provider implementation (`Provider`, `DeviceGrant`,
+`Client`), not from prose.
 
-- [OIDC provider](docs/oidc.md) — endpoints, flows, scopes, claims, lifetimes
-- [Clients](docs/clients.md) — PHP, JavaScript, Python and the device-grant login
+```
+index.html             what it is, endpoints, lifetimes, two ways in
+assets/style.css       one stylesheet, no JavaScript, no build step
+docs/oidc.html         endpoints, discovery metadata, authorization code + PKCE
+docs/device.html       device grant: 600 s, interval 5 s, 10/IP/hour, error handling
+docs/clients.html      PHP client, JavaScript PKCE, Python device grant, client config
+```
+
+## Serving it
+
+`docs.personauth.com` resolves to the Plesk host (`217.160.250.222`). Copy this site into the vhost's
+document root and the domain serves it directly:
+
+```bash
+git clone https://github.com/personauth/docs.git /tmp/personauth-docs
+rsync -a --delete /tmp/personauth-docs/ /var/www/vhosts/personauth.com/docs.personauth.com/httpdocs/
+```
+
+Cross-links: <https://docs.lockerless.com/> documents the consumer side (vault sessions, device login in
+the CLI, leases).
