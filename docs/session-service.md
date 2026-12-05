@@ -27,6 +27,56 @@ The same scope appears on the selection, the session grant, the vault entry and
 the receipt, so custody (lockerless), identity (personauth) and delivery
 (tellmesh) can prove they are talking about **the same project**.
 
+## Scope on the lease (shipped)
+
+`scope://` is not decoration: the vault validates it and records it on the request
+that mints the lease.
+
+```js
+const lease = await vault.lease({
+  entryId,
+  origin: "chatgpt.com",
+  field: "password",
+  actor: "clonerd/clonerd-proto",
+  purpose: "session handoff",
+  scope: "scope://lockerless/heyasa/tellmesh",
+});
+```
+
+The scope is optional, but if you send one it must match
+`^scope://<domain>/<organization>/<project>$` — otherwise the client refuses with
+`vault_lease_scope_invalid` before any request leaves the process. With the scope
+on the lease, the vault and the receipt can name **which project** the custody
+belonged to, not just which origin was touched, and a lease minted for one project
+cannot be quietly reused while presenting another.
+
+Implemented in `lockerless/credential-vault` (`VaultLeaseClient.lease`), covered by
+the package suite (`node --test`, 25 tests) that runs on every change.
+
+## `service://` — the same grammar for a running service
+
+Status: **in design.** Nothing in the stack answers a `service://` reference yet;
+today a consumer addresses a twin via `session://browser/<id>` and a grant via
+`grant://browser/<id>`. The grammar below is the shape those references are meant
+to converge on, published early so the vocabulary is shared.
+
+| Reference | Answers the question |
+| --- | --- |
+| `scope://personauth/heyasa/prod` | **where** authority applies (3 segments) |
+| `service://personauth/heyasa/prod/docs` | **which running unit** inside that project (4 segments) |
+| `session://browser/s-4f2a` | which published twin session, by id |
+
+The fourth segment is the service name: `docs`, `canary`, `vault`. A grant would
+therefore be able to say “this consumer may reach `service://…/docs` for ten
+minutes” instead of “here is a port number”, and the same three secrets-free
+properties would hold — the reference is an address, the scope is the boundary,
+and the value never travels.
+
+Until an endpoint implements it, treat `service://` as naming, not as a callable
+endpoint. When it lands, the grant regex and the receipt will carry exactly three
+scope segments plus one service segment, so a reference can never be ambiguous
+about which project it belongs to.
+
 ## Flow
 
 ```
