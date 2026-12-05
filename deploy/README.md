@@ -54,17 +54,25 @@ curl -s  https://docs.personauth.com/oidc | head -3  # clean URL works
 
 ## 4. Upload the built site
 
+Preferred: a short-lived SSH certificate, no root and no shared key — see
+[ssh-ca.md](ssh-ca.md) for the server side.
+
 ```bash
-make build                                  # produces site/
-DEPLOY_HOST=docs.personauth.com \
-DEPLOY_USER=<plesk-user> \
-DEPLOY_PATH=/var/www/vhosts/personauth.com/docs.personauth.com \
-./deploy/deploy-docs.sh --apply
+make build
+./deploy/deploy-docs.sh --ticket ticket-NNN --apply
 ```
 
-`deploy-docs.sh` defaults to a **dry run**; `--apply` uploads with `rsync
---delete` so removed pages disappear. It refuses to run when `site/` is missing
-or empty, which prevents wiping the live root with an unbuilt tree.
+The script issues a certificate bound to that ticket, streams the archive to
+`personauth-ops deploy-docs` and prints the receipt (payload digest, file count).
+Without `--apply` it only prints the plan.
+
+Legacy rsync mode (hosts without a CA, needs an absolute remote path):
+
+```bash
+DEPLOY_USER=<plesk-user> \
+DEPLOY_PATH=/var/www/vhosts/personauth.com/docs.personauth.com \
+./deploy/deploy-docs.sh --mode rsync --apply
+```
 
 ## 5. Link from the portal
 
