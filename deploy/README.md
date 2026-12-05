@@ -11,7 +11,7 @@ Plesk → **Websites & Domains** → `personauth.com` → **Add Subdomain**:
 | Field | Value |
 | --- | --- |
 | Subdomain | `docs` |
-| Document root | `docs.personauth.com/httpdocs` (leave the prefilled value) |
+| Document root | `/var/www/vhosts/personauth.com/docs.personauth.com` (the vhost root, no `httpdocs` subdirectory) |
 | PHP support | **none** (static site) |
 
 The DNS record `docs.personauth.com → 217.160.250.222` already exists; do not
@@ -48,7 +48,7 @@ curl -s  https://docs.personauth.com/oidc | head -3  # clean URL works
 make build                                  # produces site/
 DEPLOY_HOST=docs.personauth.com \
 DEPLOY_USER=<plesk-user> \
-DEPLOY_PATH=/var/www/vhosts/personauth.com/docs.personauth.com/httpdocs \
+DEPLOY_PATH=/var/www/vhosts/personauth.com/docs.personauth.com \
 ./deploy/deploy-docs.sh --apply
 ```
 
