@@ -1,0 +1,33 @@
+# personauth
+
+> personauth is the identity provider of the Heyasa ecosystem: people sign in once with a one-time e-mail
+> code (no passwords), and every website, CLI and agent trusts the same identity instead of shipping its
+> own login. It is an OpenID Connect provider (authorization code + PKCE S256) with an RFC 8628 device
+> grant for CLIs. Issuer: https://personauth.com.
+
+## Documentation
+
+- [Overview](https://docs.personauth.com/): two ways to sign in, endpoints at a glance, quickstart
+- [OIDC provider](https://docs.personauth.com/oidc/): discovery, authorization request, token request, userinfo, errors
+- [Device login (RFC 8628)](https://docs.personauth.com/device-grant/): user code, polling, error handling
+- [Session service](https://docs.personauth.com/session-service/): hand a consumer a session, a grant and an artifact instead of credentials
+- [PHP client](https://docs.personauth.com/clients/php/) · [JavaScript](https://docs.personauth.com/clients/javascript/) · [Python](https://docs.personauth.com/clients/python/)
+- [Security and limits](https://docs.personauth.com/security/): one-time codes, device grant, token lifetimes, revocation
+- [FAQ](https://docs.personauth.com/faq/)
+
+## Machine descriptions
+
+- [Discovery metadata](https://personauth.com/.well-known/openid-configuration): the live OpenID configuration
+- [OpenAPI 3.1](https://api.personauth.com/openapi.json): /oauth/authorize, /oauth/token, /oauth/device, /oauth/userinfo, /oauth/revoke
+- [API documentation](https://api.personauth.com/): endpoints, device grant, client configuration
+
+## Lifetimes
+
+- authorization code 120 s · web access token 3600 s · device access token 2592000 s
+- device user code 600 s, poll every 5 s, at most 10 authorizations per IP per hour
+- one-time e-mail code 900 s · 3 codes per address per hour · 5 wrong attempts burn the code
+
+## Consumers
+
+- [Lockerless](https://docs.lockerless.com/): a vault that uses this provider for its console session and runs
+  its own device flow for the CLI — API at [api.lockerless.com](https://api.lockerless.com/docs/)
