@@ -1,59 +1,40 @@
-# personauth/docs
+# docs.personauth.com
 
-Source of **[docs.personauth.com](https://docs.personauth.com)** — the
-documentation of the personauth identity provider: OIDC with PKCE, the RFC 8628
-device grant, one-time e-mail codes, client guides and limits.
+Static documentation for **Personauth** — the OIDC provider and RFC 8628 device grant for the Heyasa
+ecosystem. Every fact here is taken from the provider implementation (`Provider`, `DeviceGrant`,
+`Client`), not from prose.
 
-The site is built with **MkDocs Material** and served by the Plesk server that
-also runs `personauth.com` (subdomain `docs.personauth.com`, static document
-root). Nothing here is executed at runtime: the output is plain HTML, CSS and JS.
+```
+index.html             what it is, endpoints, lifetimes, two ways in
+assets/style.css       one stylesheet, no JavaScript, no build step
+docs/oidc.html         endpoints, discovery metadata, authorization code + PKCE
+docs/device.html       device grant: 600 s, interval 5 s, 10/IP/hour, error handling
+docs/clients.html      PHP client, JavaScript PKCE, Python device grant, client config
+```
 
-## Build
+## Publishing
 
 ```bash
-make install     # create .venv and install the pinned generator
-make serve       # http://127.0.0.1:8000 with live reload
-make build       # strict build into site/
+DOCS_OWNER=personauth.com_q84skh7dtn8 \
+DOCS_ROOT=/var/www/vhosts/personauth.com/docs.personauth.com \
+DOCS_DOMAIN=docs.personauth.com ./scripts/publish.sh
 ```
 
-`make build` uses `--strict`, so a broken internal link, a missing nav page or an
-unknown reference fails the build instead of shipping a dead page.
+This site is written by hand from the provider implementation (`Provider`, `DeviceGrant`, `Client`), so
+there is no contract to sync — review `<code>Provider::ENDPOINTS</code>`/TTLs and the device constants when
+the implementation changes.
 
-The pinned generator version lives in `requirements.txt`; upgrade it there and
-rebuild, never through an implicit local install.
+> This vhost has a **non-standard DocumentRoot**: the domain directory itself, not `httpdocs`.
 
-## Structure
+## Serving it
 
-```
-mkdocs.yml                    site, theme, navigation
-requirements.txt              pinned mkdocs-material
-docs/
-├── index.md                  overview and quickstart
-├── oidc.md                   discovery, endpoints, tokens, lifetimes
-├── device-grant.md           RFC 8628 device login
-├── clients/{php,javascript,python}.md
-├── security.md               limits, revocation, operator duties
-└── faq.md
-deploy/                       Plesk vhost, certificate and upload steps
+`docs.personauth.com` resolves to the Plesk host (`217.160.250.222`). Copy this site into the vhost's
+document root and the domain serves it directly:
+
+```bash
+git clone https://github.com/personauth/docs.git /tmp/personauth-docs
+rsync -a --delete /tmp/personauth-docs/ /var/www/vhosts/personauth.com/docs.personauth.com/httpdocs/
 ```
 
-## Deploy
-
-The published site is the `site/` directory produced by `make build`. Deployment
-to the Plesk vhost is documented step by step in [deploy/README.md](deploy/README.md)
-and automated by [deploy/deploy-docs.sh](deploy/deploy-docs.sh) (dry run by
-default, `--apply` to upload).
-
-## Content rules
-
-- Describe the behaviour the code actually implements. Every limit on these pages
-  is taken from `personauth/php` (`Provider`, `Otp`, `DeviceGrant`) and
-  `personauth-com` (`Portal`), not invented.
-- Prefer a table for limits and lifetimes; they are the first thing integrators
-  look for.
-- Keep client guides runnable: no pseudo-code that cannot be pasted.
-
-## License
-
-Documentation content is published under Apache-2.0, matching the personauth
-libraries.
+Cross-links: <https://docs.lockerless.com/> documents the consumer side (vault sessions, device login in
+the CLI, leases).
