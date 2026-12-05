@@ -1,0 +1,98 @@
+# Session service: share the session, not the credentials
+
+personauth and the twin stack can hand a consumer a **ready browser session**
+instead of a cookie jar. The consumer gets three references — a session, a grant
+and an artifact — and never a secret value.
+
+## The three references
+
+| Reference | Meaning | Produced by |
+| --- | --- | --- |
+| `session://browser/<id>` | a running twin: Docker + noVNC + Chrome, already signed in | `proc://taskand.dev/browser/session/v1` |
+| `grant://browser/<id>` | single-use, TTL-bounded access to that session, bound to a scope | `proc://taskand.dev/browser/grant/v1` |
+| `artifact:agy-token@sha256:…` | the agent token, held in the CAS — the value never travels | `proc://taskand.dev/connector/agy/token/v1` |
+
+Every reference is content addressable and auditable; none of them is a secret.
+
+## Scope: `[domain]/[organization]/[project]`
+
+Access is qualified by a scope, not by a rewritten URI:
+
+```
+scope://lockerless/heyasa/tellmesh
+scope://personauth/heyasa/prod
+```
+
+The same scope appears on the selection, the session grant, the vault entry and
+the receipt, so custody (lockerless), identity (personauth) and delivery
+(tellmesh) can prove they are talking about **the same project**.
+
+## Flow
+
+```
+inventory (metadata only)          scan: llm-account-inventory, twinerd-browser-vault
+      │
+      ▼
+selection (twinerd.twin-selection/v1 + scope)
+      │
+      ▼
+lease per origin (ZeroTrustSessionVault, agent_id = clonerd/<instance>)
+      │
+      ├── inject   CDP Network.setCookie / Target.createTarget      (values in memory only)
+      └── publish  session:// + grant:// + artifact:                (references only)
+      │
+      ▼
+close → Storage.clearDataForOrigin (page session) + revoke lease + rm workspace
+```
+
+Two transports serve the same model:
+
+- **injection (S2)** — a fresh twin receives the selected cookies over CDP, then
+  `close` wipes them. Implemented in `twinerd-architectures/session_vault`.
+- **handoff (S1)** — an already signed-in twin is published as a session service
+  with a grant; the consumer drives it over noVNC or CDP. Implemented in
+  `wellmanifest/taskand` (`browser/session` + `browser/grant`).
+
+## What a consumer does
+
+```bash
+# 1. pick what to share (no values leave the vault)
+twin-session select --inventory inventory.json --twin clonerd-proto \
+  --scope scope://lockerless/heyasa/tellmesh --hosts chatgpt.com --out selection.json
+
+# 2. open the session (lease per origin, CDP injection)
+twin-session open --selection selection.json --instance clonerd-proto --cdp-port 9284
+
+# 3. mint the agent token for that session (returns a CAS reference)
+echo '{"action":"mint","sessionId":"session://browser/s-4f2a",
+       "scope":"scope://lockerless/heyasa/tellmesh"}' |
+  node proc/connector/agy/token/taskand.dev/v1/bin.mjs
+
+# 4. wipe
+twin-session close --receipt receipt.json --instance clonerd-proto --cdp-port 9284
+```
+
+## Security invariants (enforced, not documented only)
+
+| Invariant | How |
+| --- | --- |
+| a consumer never receives a cookie, token or password | `credential: neverInJson` — any secret key in the contract exits `2` |
+| a token is an address, not a value | the connector rejects an adapter that returns a raw token instead of `artifact:<name>@sha256:<digest>` |
+| a second twin cannot reuse the first lease | the lease is bound to `agent_id = clonerd/<instance>` (`instance_mismatch`) |
+| nothing survives the session | `close` clears the origin **inside a page session** and removes the workspace recorded in the receipt |
+| CDP is local only | the transport refuses any endpoint that is not loopback (`cdp_loopback_required`) |
+
+## Proof
+
+The live canary starts a real headless Chrome, injects one cookie through the CDP
+transport, reads it back from the browser, closes the session and asserts the
+cookie is gone and the workspace removed. It runs as
+`tests/test_canary_live_chrome.py` (skipped when no browser exists) and is part of
+the suite that gates every change to the stack.
+
+## Why not browser extensions
+
+An extension that types passwords or copies cookies into a page is a permanent
+attack surface with no audit trail. CDP + a broker keeps the value inside the
+custody boundary, and the grant/artifact chain gives an auditable record of who
+used which session, for which project, and how long.

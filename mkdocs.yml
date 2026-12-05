@@ -39,6 +39,7 @@ nav:
   - Overview: index.md
   - OIDC provider: oidc.md
   - Device login (RFC 8628): device-grant.md
+  - Session service: session-service.md
   - Clients:
       - PHP: clients/php.md
       - JavaScript: clients/javascript.md
