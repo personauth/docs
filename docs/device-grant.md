@@ -35,15 +35,23 @@ client_id=lockerless-cli&scope=openid%20email
   "device_code": "<opaque code for polling>",
   "user_code": "BCDF-GHJK",
   "verification_uri": "https://personauth.com/device",
+  "verification_uri_complete": "https://personauth.com/device?user_code=BCDF-GHJK",
   "expires_in": 600,
   "interval": 5
 }
 ```
 
+`verification_uri_complete` already contains the code, so a terminal can offer a
+single clickable link instead of asking the human to retype it.
+
 ## Step 2 — the human approves
 
 Open `https://personauth.com/device`, enter the `user_code` and approve. The
 approval page signs the person in with an e-mail code first if needed.
+
+A device code moves through `pending` → `approved` or `denied` → `consumed`.
+The device code is stored only as a hash, the user code is single use, and a
+denied code is consumed so it cannot be retried.
 
 ## Step 3 — poll the token endpoint
 

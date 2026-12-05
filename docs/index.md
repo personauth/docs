@@ -71,3 +71,13 @@ protocol-level implementation without a library.
 - It does not keep your application's session, data or secrets.
 - It does not grant your services access to each other; each service keeps its own
   scoped tokens.
+
+## Who uses it
+
+| Consumer | How |
+| --- | --- |
+| [lockerless.com](https://lockerless.com) | console session as the `lockerless-com` client, plus its own device flow for the CLI |
+| oqllm, tellmesh | web login through the same OIDC provider |
+
+The same provider serves every consumer — one library ([personauth/php](https://github.com/personauth/php)),
+no copies.

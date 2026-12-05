@@ -108,12 +108,16 @@ Authorization: Bearer <access_token>
 {
   "sub": "user identifier",
   "email": "person@example.com",
-  "email_verified": true
+  "email_verified": true,
+  "client_id": "lockerless-com",
+  "scope": "openid email",
+  "exp": 1790000000
 }
 ```
 
 A token minted for another client is rejected: the access token stays bound to
-the `client_id` that obtained it.
+the `client_id` that obtained it. `exp` is a Unix timestamp, so the token's
+remaining life is visible without another round trip.
 
 ## Lifetimes
 
