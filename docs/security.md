@@ -31,6 +31,18 @@ code is consumed exactly once.
 
 ## Tokens and codes
 
+```mermaid
+stateDiagram-v2
+    [*] --> code_issued: authorization request approved (120 s)
+    code_issued --> token_issued: POST /oauth/token with code_verifier
+    code_issued --> expired: 120 s pass
+    token_issued --> userinfo: GET /oauth/userinfo
+    token_issued --> revoked: POST /oauth/revoke
+    token_issued --> expired: 3600 s (web) / 2592000 s (device)
+    revoked --> [*]
+    expired --> [*]
+```
+
 | Artifact | Lifetime | Replay protection |
 | --- | --- | --- |
 | Authorization code | 120 s | single use (`used` flag) |

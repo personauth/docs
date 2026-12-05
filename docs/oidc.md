@@ -44,6 +44,26 @@ Both documents are identical:
 
 ## Authorization request
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant App as Application
+    participant PA as personauth.com
+    B->>App: open /login
+    App->>App: verifier = random 48 bytes · challenge = base64url(sha256(verifier))
+    App-->>B: 302 to /oauth/authorize?code_challenge=…&code_challenge_method=S256&state=…
+    B->>PA: authorize (client_id, redirect_uri, scope, state, challenge)
+    PA->>PA: one-time e-mail code → the person signs in
+    PA-->>B: 302 back to redirect_uri?code=…&state=…&iss=https://personauth.com
+    B->>App: callback
+    App->>PA: POST /oauth/token (code, code_verifier, redirect_uri, client_id)
+    PA-->>App: access_token (120 s code, 3600 s token)
+    App->>PA: GET /oauth/userinfo (Bearer)
+    PA-->>App: sub, email, email_verified
+    App-->>B: application session (personauth stays the only identity source)
+```
+
 ```http
 GET /oauth/authorize
   ?response_type=code
