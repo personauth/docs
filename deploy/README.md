@@ -17,14 +17,24 @@ Plesk → **Websites & Domains** → `personauth.com` → **Add Subdomain**:
 The DNS record `docs.personauth.com → 217.160.250.222` already exists; do not
 create a second one.
 
-## 2. Serve clean URLs
+## 2. Serve clean URLs and cache assets
 
 Plesk → `docs.personauth.com` → **Apache & nginx Settings** → *Additional nginx
 directives*, then paste the contents of
-[nginx-personauth-docs.conf](nginx-personauth-docs.conf).
+[nginx-personauth-docs.conf](nginx-personauth-docs.conf) and apply, or write the
+same file to `/var/www/vhosts/system/docs.personauth.com/conf/vhost_nginx.conf`
+and run `plesk repair web docs.personauth.com -y` so the generated vhost includes
+it.
 
-Without it Plesk does not resolve `/oidc` to the generated `/oidc/index.html`
-and answers 404.
+nginx answers `/oidc` with a 301 to `/oidc/`, which is the directory MkDocs
+generates, so no `try_files` rewrite is needed. The directives add the
+`Cache-Control` headers for hashed assets.
+
+**Known limitation.** The vhost proxies to Apache, which serves the files and
+generates the 404 body. nginx `error_page` does not reach it, so a missing path
+shows Plesk's `error_docs/not_found.html` instead of the generated `404.html`.
+Replacing it requires swapping the subscription's error document (which is shared
+with `personauth.com`) — intentionally not done.
 
 ## 3. Certificate
 
