@@ -55,10 +55,14 @@ the package suite (`node --test`, 25 tests) that runs on every change.
 
 ## `service://` — the same grammar for a running service
 
-Status: **in design.** Nothing in the stack answers a `service://` reference yet;
-today a consumer addresses a twin via `session://browser/<id>` and a grant via
-`grant://browser/<id>`. The grammar below is the shape those references are meant
-to converge on, published early so the vocabulary is shared.
+Status: **partly shipped.** The vocabulary and the plumbing exist; what does not
+exist yet is an endpoint that answers a reference.
+
+| Where | What exists |
+| --- | --- |
+| `twinerd/prepanel` | `service://` is parsed and validated against the same segment constraint as a lease scope; a declared-service catalog resolves it, over the DSL (`service.list`, `service.inspect`) and over MCP (`list_services`, `inspect_service`) |
+| `wellmanifest/taskand` | a browser grant may carry an optional `service` reference at mint, echoed by mint, redeem and status |
+| — | **no endpoint answers it**: nothing yet turns a reference into a connection, a port or a grant redemption |
 
 | Reference | Answers the question |
 | --- | --- |
@@ -66,16 +70,23 @@ to converge on, published early so the vocabulary is shared.
 | `service://personauth/heyasa/prod/docs` | **which running unit** inside that project (4 segments) |
 | `session://browser/s-4f2a` | which published twin session, by id |
 
-The fourth segment is the service name: `docs`, `canary`, `vault`. A grant would
-therefore be able to say “this consumer may reach `service://…/docs` for ten
-minutes” instead of “here is a port number”, and the same three secrets-free
-properties would hold — the reference is an address, the scope is the boundary,
-and the value never travels.
+A grant can therefore already say “this consumer may reach this unit for ten
+minutes” instead of “here is a port number”:
 
-Until an endpoint implements it, treat `service://` as naming, not as a callable
-endpoint. When it lands, the grant regex and the receipt will carry exactly three
-scope segments plus one service segment, so a reference can never be ambiguous
-about which project it belongs to.
+```json
+{"action": "mint", "sessionId": "session://browser/s-test",
+ "scope": "scope://lockerless/heyasa/tellmesh",
+ "service": "service://personauth/heyasa/prod/docs", "ttl": 900}
+```
+
+Three properties hold at this stage: the reference is an address, the scope is the
+boundary, and the value behind the reference never travels — a grant echoes the
+reference and never the token material.
+
+Until an endpoint implements answering, treat `service://` as naming plus
+resolution, not as a callable connection. The segment rule is the same one the
+vault enforces on a lease scope, so a reference accepted at mint time cannot be
+unparsable inside the panel.
 
 ## Flow
 
