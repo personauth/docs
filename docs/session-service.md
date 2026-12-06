@@ -83,6 +83,37 @@ Three properties hold at this stage: the reference is an address, the scope is t
 boundary, and the value behind the reference never travels — a grant echoes the
 reference and never the token material.
 
+### Resolving one
+
+The panel ships a catalog (`config/service-catalog.json`), so the reference can be
+turned into the endpoint a consumer actually needs:
+
+```console
+$ prepanel 'service.inspect ref=service://personauth/heyasa/prod/docs'
+✓ znaleziono service://personauth/heyasa/prod/docs
+{
+  "reference": "service://personauth/heyasa/prod/docs",
+  "kind": "http",
+  "endpoint": "https://docs.personauth.com/",
+  "attributes": { "owner": "personauth", "tier": "public" }
+}
+```
+
+`service.list` answers the whole catalog, optionally narrowed with
+`scope=scope://<domain>/<organization>/<project>`. The same two reads are exposed
+over MCP as `list_services` and `inspect_service`, so an agent does not have to
+shell out to the panel.
+
+Two failure codes are worth knowing before wiring this up:
+
+| Code | Means |
+| --- | --- |
+| `catalog_unavailable` | there is no catalog to read — a deployment problem |
+| `service_not_found` | the catalog exists, the reference is not declared — a declaration problem |
+
+A resolver that collapses them into one error will hide a broken deployment behind
+what looks like a missing entry.
+
 Until an endpoint implements answering, treat `service://` as naming plus
 resolution, not as a callable connection. The segment rule is the same one the
 vault enforces on a lease scope, so a reference accepted at mint time cannot be
