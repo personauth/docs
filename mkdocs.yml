@@ -9,6 +9,7 @@ copyright: personauth.com — one sign-in for the Heyasa ecosystem
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   logo: assets/logo.svg
   favicon: assets/logo.svg

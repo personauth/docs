@@ -7,3 +7,7 @@
 
 # OS noise
 .DS_Store
+
+# Worktrees & recovery state
+/.worktrees/
+/.subactor/recovery/
