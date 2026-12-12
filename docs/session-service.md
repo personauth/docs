@@ -21,6 +21,8 @@ Access is qualified by a scope, not by a rewritten URI:
 ```
 scope://lockerless/heyasa/tellmesh
 scope://personauth/heyasa/prod
+scope://personauth/heyasa/prod/team-a
+scope://personauth/heyasa/prod/team-a/tom
 ```
 
 The same scope appears on the selection, the session grant, the vault entry and
@@ -44,7 +46,7 @@ const lease = await vault.lease({
 ```
 
 The scope is optional, but if you send one it must match
-`^scope://<domain>/<organization>/<project>$` — otherwise the client refuses with
+`^scope://<domain>/<organization>/<project>[/<workspace>[/<user>]]$` — otherwise the client refuses with
 `vault_lease_scope_invalid` before any request leaves the process. With the scope
 on the lease, the vault and the receipt can name **which project** the custody
 belonged to, not just which origin was touched, and a lease minted for one project
@@ -66,8 +68,10 @@ exist yet is an endpoint that answers a reference.
 
 | Reference | Answers the question |
 | --- | --- |
-| `scope://personauth/heyasa/prod` | **where** authority applies (3 segments) |
-| `service://personauth/heyasa/prod/docs` | **which running unit** inside that project (4 segments) |
+| `scope://personauth/heyasa/prod` | **where** authority applies — project tier (3 segments) |
+| `scope://personauth/heyasa/prod/team-a` | one workspace inside that project (4 segments) |
+| `scope://personauth/heyasa/prod/team-a/tom` | one user inside that workspace (5 segments) |
+| `service://personauth/heyasa/prod/docs` | **which running unit** — a scope URI plus exactly one `<service>` segment (4-6 segments) |
 | `session://browser/s-4f2a` | which published twin session, by id |
 
 A grant can therefore already say “this consumer may reach this unit for ten
