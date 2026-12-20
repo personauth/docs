@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-006",
+  "summary": "Sync docs with live OIDC claims, OpenAPI endpoints, and Python client",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-006/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/clients/python.md",
+    "docs/index.md",
+    "docs/oidc.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "879a08d92f161e990b6add6820383307915668fc",
+    "targetBranch": "main",
+    "outcome": "Sync published MkDocs documentation pages with live PersonAuth OIDC claims, OpenAPI/portal endpoints, and the personauth/python 0.1.0 package.",
+    "nonGoals": [
+      "No runtime code changes to the identity provider or Python package."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Update existing documentation pages in docs/ while preserving navigation structure and MkDocs Material strict build compatibility.",
+      "components": [
+        {
+          "name": "docs",
+          "paths": [
+            "docs/index.md",
+            "docs/oidc.md",
+            "docs/clients/python.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [
+        {
+          "kind": "component-local-state",
+          "component": "docs",
+          "description": "Update Markdown pages in docs/ to match live endpoints, claims, and Python client"
+        }
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request commit on main"
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-1",
+        "commands": [
+          ".venv/bin/mkdocs build --strict --site-dir site",
+          "./project/governance-check.sh --no-cache"
+        ],
+        "evidence": "MkDocs strict build succeeds, wellmanifest/docs check ok: true, GOV-PASS (0 errors, 0 warnings)"
+      }
+    ]
+  }
+}

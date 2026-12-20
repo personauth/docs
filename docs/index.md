@@ -52,6 +52,12 @@ flowchart LR
 | Device authorization | `https://personauth.com/oauth/device` |
 | Revocation | `https://personauth.com/oauth/revoke` |
 | Device approval (human) | `https://personauth.com/device` |
+| First-party portals catalog | `https://personauth.com/.well-known/personauth-portals` |
+| Shared ecosystem navigation menu | `https://personauth.com/api/v1/portal/menu` |
+| UriBus autonomy catalog | `https://personauth.com/api/v1/uribus/catalog` |
+| Trusted-device enrollment ticket | `https://personauth.com/api/v1/trusted-devices/ticket` |
+| OpenAPI reference (HTML) | `https://api.personauth.com/` |
+| OpenAPI 3.1 machine description | `https://api.personauth.com/openapi.json` |
 
 ## Quickstart for a web application
 
@@ -73,9 +79,7 @@ $who   = $client->finish($_GET, $start['state'], $start['verifier']);
 // $who = ['sub' => ..., 'email' => ..., 'email_verified' => true]
 ```
 
-See [PHP client](clients/php.md) for the complete surface, and the
-[JavaScript](clients/javascript.md) or [Python](clients/python.md) pages for a
-protocol-level implementation without a library.
+See [PHP client](clients/php.md) and [Python client](clients/python.md) for the official libraries, or [JavaScript](clients/javascript.md) for a protocol-level browser implementation.
 
 ## What personauth is not
 
@@ -91,5 +95,5 @@ protocol-level implementation without a library.
 | [lockerless.com](https://lockerless.com) | console session as the `lockerless-com` client, plus its own device flow for the CLI |
 | oqllm, tellmesh | web login through the same OIDC provider |
 
-The same provider serves every consumer — one library ([personauth/php](https://github.com/personauth/php)),
+The same provider serves every consumer — shared client libraries ([personauth/php](https://github.com/personauth/php) and [personauth/python](https://github.com/personauth/python)),
 no copies.

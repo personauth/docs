@@ -27,7 +27,7 @@ Both documents are identical:
   "code_challenge_methods_supported": ["S256"],
   "token_endpoint_auth_methods_supported": ["none", "client_secret_post", "client_secret_basic"],
   "scopes_supported": ["openid", "email", "profile"],
-  "claims_supported": ["sub", "email", "email_verified"],
+  "claims_supported": ["iss", "sub", "aud", "tenant", "email", "email_verified", "exp"],
   "subject_types_supported": ["public"]
 }
 ```
@@ -126,7 +126,10 @@ Authorization: Bearer <access_token>
 
 ```json
 {
+  "iss": "https://personauth.com",
   "sub": "user identifier",
+  "aud": "lockerless-com",
+  "tenant": "heyasa",
   "email": "person@example.com",
   "email_verified": true,
   "client_id": "lockerless-com",
