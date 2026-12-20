@@ -1,0 +1,81 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Add CQRS user manual specification conforming to wellmanifest/usermanual",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "doc/USER_MANUAL.md",
+    "doc/usermanual.yaml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b71dca9b1269990461f3d28a19fc33dd201a5d99",
+    "targetBranch": "main",
+    "outcome": "Add live-verified wellmanifest/usermanual CQRS specification and operator manual under doc/",
+    "nonGoals": [
+      "Preserve MkDocs build output under docs/ unchanged."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Publish machine-readable doc/usermanual.yaml and operator doc/USER_MANUAL.md conforming to wellmanifest/usermanual S1",
+      "components": [
+        {
+          "name": "usermanual",
+          "paths": [
+            "doc/usermanual.yaml",
+            "doc/USER_MANUAL.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [
+        {
+          "kind": "component-local-state",
+          "component": "usermanual",
+          "description": "Add normative wellmanifest/usermanual specification files under doc/"
+        }
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request commit on main"
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-1",
+        "commands": [
+          "python3 ../wellmanifest/usermanual/scripts/validate_cqrs.py doc --url https://personauth.com",
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "validate_cqrs valid=true drift_detected=false, GOV-PASS 0/0, 0 wellman errors"
+      }
+    ]
+  }
+}

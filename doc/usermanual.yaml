@@ -1,0 +1,265 @@
+schema: wellmanifest.usermanual/v1
+id: personauth:idp
+name: PersonAuth Identity Provider
+version: 1.0.0
+summary: >
+  Unified OIDC/OAuth 2.1 + PKCE, email OTP, RFC 8628 device-grant, trusted-device,
+  and portal-menu identity provider for the PersonAuth and Heyasa ecosystem.
+base_url: https://personauth.com
+
+env_variables:
+  - name: PERSONAUTH_CONFIG
+    type: path
+    required: false
+    default: /private/personauth.config.php
+    description: Path to private PHP configuration file holding issuer settings, registered clients, and signing material.
+    security: internal
+  - name: SSO_URIBUS_URL
+    type: uri
+    required: false
+    default: ""
+    description: Optional Uribus catalog endpoint used during SSO runtime audits.
+    security: internal
+  - name: LOCKERLESS_SOURCES
+    type: path
+    required: false
+    default: "$HOME/github"
+    description: Base checkout directory scanned by vendor packaging utilities.
+    security: internal
+  - name: GITHUB_TOKEN
+    type: string
+    required: false
+    default: null
+    description: Optional GitHub API credential consumed when syncing vendored packages.
+    security: secret
+
+queries:
+  - id: personauth.oidc.discovery
+    method: GET
+    endpoint: /.well-known/openid-configuration
+    description: Read OpenID Connect Provider metadata including issuer, endpoints, supported scopes, and PKCE methods.
+    ui_trigger: Client OIDC discovery bootstrap and API status diagnostics
+    response_schema:
+      type: object
+      required:
+        - issuer
+        - authorization_endpoint
+        - token_endpoint
+  - id: personauth.oauth.metadata
+    method: GET
+    endpoint: /.well-known/oauth-authorization-server
+    description: Read RFC 8414 OAuth 2.0 Authorization Server metadata including device authorization and revocation routes.
+    ui_trigger: RFC 8414 client discovery and CLI login configuration
+    response_schema:
+      type: object
+      required:
+        - issuer
+        - authorization_endpoint
+        - token_endpoint
+        - device_authorization_endpoint
+  - id: personauth.portals.catalog
+    method: GET
+    endpoint: /.well-known/personauth-portals
+    description: Read public catalog of connected PersonAuth and ecosystem portals with TLS entry URLs.
+    ui_trigger: Ecosystem switcher and automated portal health inspection
+    response_schema:
+      type: object
+      required:
+        - portals
+  - id: personauth.portals.menu
+    method: GET
+    endpoint: /api/v1/portal/menu
+    description: Read shared navigation menu structure rendered in the PersonAuth top-bar and linked portals.
+    ui_trigger: Top-bar navigation menu initialization across personauth.com and connected portals
+    response_schema:
+      type: object
+      required:
+        - schema
+        - generatedAt
+        - portals
+  - id: personauth.uribus.catalog
+    method: GET
+    endpoint: /api/v1/uribus/catalog
+    description: Read service-reference resolution catalog exposed for ecosystem integration diagnostics.
+    ui_trigger: Service catalog and SSO diagnostic inspection
+    response_schema:
+      type: object
+
+commands:
+  - id: personauth.oauth.authorize
+    method: POST
+    endpoint: /oauth/authorize
+    description: Submit OIDC authorization consent or session continuation to mint a single-use authorization code with PKCE.
+    idempotency: Single-use short-lived authorization code tied to state and PKCE code_challenge; repeated submissions invalidate stale challenges.
+    side_effects:
+      - Creates short-lived authorization code bound to client_id, redirect_uri, and code_challenge
+      - Optionally updates remembered first-party SSO consent session
+    ui_trigger: Approve sign-in form submit on /oauth/authorize
+    payload_schema:
+      type: object
+      required:
+        - client_id
+        - redirect_uri
+        - response_type
+        - code_challenge
+    emitted_urns:
+      - urn:personauth:oauth:authorization-code:v1
+  - id: personauth.oauth.token
+    method: POST
+    endpoint: /oauth/token
+    description: Exchange an authorization code with PKCE code_verifier or a device_code for signed ID and access tokens.
+    idempotency: Authorization code and device_code exchanges are single-use on completion; pending device polls remain idempotent under slow_down intervals.
+    side_effects:
+      - Marks authorization code or approved device grant as consumed
+      - Issues signed JWT access and ID tokens
+    ui_trigger: Backend OAuth client callback or polling CLI after approval
+    payload_schema:
+      type: object
+      required:
+        - grant_type
+    emitted_urns:
+      - urn:personauth:oauth:token-set:v1
+  - id: personauth.oauth.device
+    method: POST
+    endpoint: /oauth/device
+    description: Start RFC 8628 device authorization flow returning device_code, user_code, and verification URI.
+    idempotency: Per-client rate limiting enforces hourly request bounds; each accepted call issues a distinct short-lived device grant.
+    side_effects:
+      - Allocates device_code and user_code pair with fixed expiry window
+    ui_trigger: CLI or TV device login initiation button
+    payload_schema:
+      type: object
+      required:
+        - client_id
+    emitted_urns:
+      - urn:personauth:oauth:device-grant:v1
+  - id: personauth.oauth.revoke
+    method: POST
+    endpoint: /oauth/revoke
+    description: Revoke an active access or refresh token so subsequent session checks fail closed.
+    idempotency: RFC 7009 idempotent revocation; repeating revocation for an already revoked or unknown token succeeds cleanly.
+    side_effects:
+      - Persists token revocation state blocking future introspection or userinfo lookups
+    ui_trigger: Sign-out ("Wyloguj") button or client session teardown action
+    payload_schema:
+      type: object
+      required:
+        - token
+    emitted_urns:
+      - urn:personauth:oauth:revocation:v1
+  - id: personauth.devices.ticket
+    method: POST
+    endpoint: /api/v1/trusted-devices/ticket
+    description: Issue a client-scoped trusted-device pairing ticket redeemable once by the same authenticated account.
+    idempotency: Rate-limited single-use ticket bound to requesting client and account identity.
+    side_effects:
+      - Registers single-use trusted-device enrollment ticket
+    ui_trigger: Add trusted device or hand session to a new phone via QR on portal UI
+    payload_schema:
+      type: object
+    emitted_urns:
+      - urn:personauth:device:trusted-ticket:v1
+
+processes:
+  - process_uri: proc://personauth/idp/discover-configuration/v1
+    description: Verify OIDC and OAuth metadata discovery plus portal menu availability before client registration.
+    adapter: https-json-get
+    input_parameters:
+      base_url: https://personauth.com
+    emitted_receipts:
+      - urn:personauth:receipt:discovery-verified:v1
+  - process_uri: proc://personauth/idp/device-grant/v1
+    description: Execute RFC 8628 device authorization, user approval, and PKCE/token issuance workflow.
+    adapter: https-form-json
+    input_parameters:
+      client_id: string
+      scope: string
+    emitted_receipts:
+      - urn:personauth:receipt:device-grant-completed:v1
+  - process_uri: proc://personauth/idp/revoke-token/v1
+    description: Terminate an active session token and verify closed-state rejection.
+    adapter: https-form-json
+    input_parameters:
+      token: bearer
+    emitted_receipts:
+      - urn:personauth:receipt:token-revoked:v1
+
+dsl:
+  grammar: "<ACTION_TOKEN> [<TARGET>] [<PARAM>=<VALUE> ...]"
+  capitalize_tokens:
+    - DISCOVER_OIDC
+    - LIST_PORTALS
+    - START_DEVICE_LOGIN
+    - EXCHANGE_TOKEN
+    - REVOKE_TOKEN
+    - ISSUE_DEVICE_TICKET
+  examples:
+    - natural_language: Check OpenID Connect discovery configuration and issuer endpoints on personauth.com
+      dsl_statement: DISCOVER_OIDC issuer=https://personauth.com
+      mapped_endpoint: /.well-known/openid-configuration
+    - natural_language: Fetch the connected portals navigation menu from PersonAuth
+      dsl_statement: LIST_PORTALS catalog=menu
+      mapped_endpoint: /api/v1/portal/menu
+    - natural_language: Start an RFC 8628 device authorization session for a CLI client
+      dsl_statement: START_DEVICE_LOGIN flow=rfc8628
+      mapped_endpoint: /oauth/device
+    - natural_language: Exchange an authorization code or approved device grant for tokens
+      dsl_statement: EXCHANGE_TOKEN grant_type=authorization_code
+      mapped_endpoint: /oauth/token
+    - natural_language: Revoke an active user token during sign-out
+      dsl_statement: REVOKE_TOKEN scope=session
+      mapped_endpoint: /oauth/revoke
+    - natural_language: Create a single-use trusted-device handoff ticket
+      dsl_statement: ISSUE_DEVICE_TICKET channel=qr
+      mapped_endpoint: /api/v1/trusted-devices/ticket
+
+ui_components:
+  - id: portal-topbar
+    title: Ecosystem Top Bar & Portal Menu
+    role: Global navigation header connecting PersonAuth, Heyasa, Cotutorial, Lockerless, and operator consoles.
+    mapped_actions:
+      - personauth.portals.menu
+      - personauth.portals.catalog
+      - personauth.oauth.revoke
+    user_flow: Displays signed-in user identity, portal switcher loaded from /api/v1/portal/menu, and Wyloguj action.
+  - id: otp-and-oidc-login
+    title: Unified Email OTP & Federated Sign-In Form
+    role: Primary authentication entry screen supporting email one-time codes and federated OIDC providers.
+    mapped_actions:
+      - personauth.oidc.discovery
+      - personauth.oauth.authorize
+    user_flow: User initiates login at /oauth/authorize, completes OTP or federated flow, and returns with same-origin return_to validation.
+  - id: device-approval-screen
+    title: RFC 8628 Device & QR Approval View
+    role: Displays numeric user_code confirmation or trusted-phone QR handoff for terminal clients.
+    mapped_actions:
+      - personauth.oauth.device
+      - personauth.devices.ticket
+      - personauth.oauth.token
+    user_flow: Client calls /oauth/device, user confirms user_code in browser, and client exchanges device_code at /oauth/token.
+  - id: operator-portals
+    title: Client Setup (set) and Admin Console (admin)
+    role: Separate TLS operator portals at https://set.personauth.com and https://admin.personauth.com for client registration and administration.
+    mapped_actions:
+      - personauth.portals.catalog
+      - personauth.uribus.catalog
+    user_flow: Authenticated operators register OIDC clients on set.personauth.com and review portal status on admin.personauth.com.
+
+digital_twin:
+  twin_urn: urn:twin:operator:identity:personauth:v1
+  persona: "Wiktor Auth — Autonomous PersonAuth Identity Operator"
+  role: Read-only discovery verifier and smoke-test operator validating public OIDC metadata, portal navigation parity, and device-grant endpoint health.
+  capabilities:
+    - Verify OIDC and RFC 8414 discovery endpoints against expected issuer metadata
+    - Verify portal menu and Uribus service catalog JSON schemas
+    - Probe OAuth mutation routes safely for availability without mutating user sessions
+  autonomous_routines:
+    - frequency: daily
+      action: Validate live OIDC discovery and OAuth server metadata responses against expected schema keys
+      mapped_command_or_query: personauth.oidc.discovery
+    - frequency: daily
+      action: Confirm shared portal navigation menu returns valid HTTPS portal URLs
+      mapped_command_or_query: personauth.portals.menu
+    - frequency: on_release
+      action: Verify RFC 8628 device endpoint availability prior to CLI integration releases
+      mapped_command_or_query: personauth.oauth.device
