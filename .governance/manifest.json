@@ -120,6 +120,7 @@
           "Cargo.toml",
           "Cargo.lock",
           "pom.xml",
+          "doc/**",
           "docs/**",
           "OVERVIEW.md",
           "operations/**",
