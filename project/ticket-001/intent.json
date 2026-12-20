@@ -1,0 +1,153 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-001",
+  "summary": "Adopt wellmanifest new-project v0.20.177 native governance",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-001/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".aider.conf.yml",
+    ".cursor/rules/**",
+    ".gitattributes",
+    ".githooks/**",
+    ".github/copilot-instructions.md",
+    ".github/workflows/new-project-governance.yml",
+    ".github/workflows/new-project-branch-hygiene.yml",
+    ".gitignore",
+    ".governance/**",
+    ".subactor/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "CHANGELOG.md",
+    "VERSION",
+    "project.bat",
+    "project.sh",
+    "project/**",
+    "scripts/install-agent-hosts.sh",
+    "scripts/runtime.sh",
+    "wellmanifest_governance.py",
+    "worktree-guard.yaml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b25ff3f476e8cd2db05c9e9c05fb5224315e466e",
+    "targetBranch": "main",
+    "outcome": "Adopt wellmanifest/new-project v0.20.177 native governance into personauth/docs",
+    "nonGoals": [
+      "Preserve documentation content and MkDocs build output unchanged"
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 15,
+    "standardAdoption": {
+      "sourceRepository": "wellmanifest/new-project",
+      "fromRevision": null,
+      "toRevision": "979fd2f77478cdd85b0880671ec61baba47de52f",
+      "managedTargetTakeovers": [
+        {
+          "path": ".aider.conf.yml",
+          "baseDigest": "18733752e427cd588a7967a85c5d803fcb8ac28d344da00f0e61f96cb5a7068a"
+        },
+        {
+          "path": ".cursor/rules/new-project-standard.mdc",
+          "baseDigest": "1de19cab840a6f958ee99d4b03cbeaf50080a5cea15c79d2b230f78a08da3049"
+        },
+        {
+          "path": ".github/copilot-instructions.md",
+          "baseDigest": "1327a41528aa503d956eadd17cd635d17bb5479dc44e60de5c681b890231e34f"
+        },
+        {
+          "path": ".governance/standard-packs.json",
+          "baseDigest": "c3ae80b4fcf76213e07e1b92c1cc8e977514f3d7b5e0125298f75c140758325d"
+        },
+        {
+          "path": "AGENTS.md",
+          "baseDigest": "3b37e83b6d6e00e9f7dd751b7e33f24be50904766c1b56746b53bb227b45639e"
+        },
+        {
+          "path": "CLAUDE.md",
+          "baseDigest": "e21d6d1a10c52cab4ec0a6879ec6fe99966555f2e035cca55dda4d18611bdbc0"
+        },
+        {
+          "path": "GEMINI.md",
+          "baseDigest": "514261e1323ad54820faf63d528aae28e76cebf38fb788a0a710e15a78ea6a7f"
+        }
+      ]
+    },
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 5,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Install pinned new-project v0.20.177 governance harness via scaffold migration",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".aider.conf.yml",
+            ".cursor/**",
+            ".gitattributes",
+            ".githooks/**",
+            ".github/**",
+            ".gitignore",
+            ".governance/**",
+            ".subactor/**",
+            "AGENTS.md",
+            "CHANGELOG.md",
+            "CLAUDE.md",
+            "GEMINI.md",
+            "TODO.md",
+            "VERSION",
+            "project.bat",
+            "project.sh",
+            "project/**",
+            "scripts/**",
+            "wellmanifest_governance.py",
+            "worktree-guard.yaml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [
+        {
+          "kind": "component-local-state",
+          "component": "governance",
+          "description": "Managed lock, manifest, workflows, and scripts"
+        }
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request commit on main"
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-1",
+        "commands": [
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "GOV-PASS and 0 wellman errors"
+      }
+    ]
+  }
+}

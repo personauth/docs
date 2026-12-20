@@ -11,3 +11,10 @@
 # Worktrees & recovery state
 /.worktrees/
 /.subactor/recovery/
+
+# Repository-local worktrees and operational state
+/.subactor/leases/
+/.subactor/sessions/
+/.subactor/receipts/
+/.subactor/cache/
+/.subactor/snapshots/
