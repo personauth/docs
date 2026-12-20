@@ -16,7 +16,7 @@
     ".governance/agent_host_check.py": "488e7ad3a65112dc4bb410dcd164d739fff25662621ba6bc166be921e003839e",
     ".governance/approval-evidence.schema.json": "e0f79eb7bdb534ec17e1a94a56b06a371df14b6f6b9f34db6cf4f8ee059718d5",
     ".governance/bootstrap_adoption_split.py": "cfcea364662105a10631e7cac47d3149159db76449c3f864a50848acb81d0bac",
-    ".governance/bootstrap_packaging_scope.py": "ebe2598d27e0a5e1f896f2750646ca10e3072befdc90a6bd4c5eecff2ddf9be6",
+    ".governance/bootstrap_packaging_scope.py": "d5638f1313bb2f02a0b9529b66416e92fda4cdadb9a276b60522122cb4d5f4bd",
     ".governance/branch-intent-reconciliation.schema.json": "8d770fc7c81884844c3218cc1f18c11ed9c9f7851f2769e040eec676e8ea8006",
     ".governance/branch_intent_reconciliation.py": "752f824d2c4a59d6d30e8c044744ef1d398813519840fe20a97b0fdbefd701bd",
     ".governance/branch_lifecycle_check.py": "faf18a9449ed13f805f5442174c3f7b6cf4077e8891670e81800d586b1622daa",
@@ -63,15 +63,15 @@
     ".governance/legacy_terminal_retirement.py": "835473ce9025ae64448f98eeddb7a4ae481fb12cd6ef82f86b4773812c951ce1",
     ".governance/lock.schema.json": "ad80c98f800a4a3310870336dcdaf0aa689cc4988f71084d25d76bea2df1242f",
     ".governance/managed-copies.json": "e2037c92653ae0c7c886c48cd9ffa22034240cd25391732504ee6c8467db19da",
-    ".governance/manifest.base.json": "6ae323c1fd5aeb2cfbfbcef3395b5cb6636300843c07786e758245e2a3d7e843",
+    ".governance/manifest.base.json": "85e72c1a6baabbd01080898f559714317f2e5196740026d095bb02e7ebe142e6",
     ".governance/manifest.schema.json": "2194aa771caa7d84d2f4b5b8bdd5b7c06182ffcd0cb910a86a8228326967a9da",
     ".governance/owner_handoff.py": "3eb6d07b96106e8c6042a815a6133bf24aba510dc7b84cb476f6a453241e31d3",
-    ".governance/package-manifest.json": "c91678fc16a5aa8a38636df39eb190ce102614a8614ea5dea5172e2187117fae",
+    ".governance/package-manifest.json": "d3505f0d4c3dd7034612dc5ce07473245aab4f17aad4a1a0c602866cccae794c",
     ".governance/physical-contracts.schema.json": "df69632961d6936d961d9cba21e82e96dac96a8b52d9b3e36ed7e13e5a01b403",
     ".governance/policy-dsl.lock.json": "930b9d97998ab912c612872248608d880efa08ef74b6e6c2c4904c9ea0373138",
     ".governance/policy_dsl_check.py": "9bc02c1805ef208a5d136c045c6a829b7394bc652208c26942dd2e31561881ac",
     ".governance/precommit_standard_update.py": "e4263e712e0055a79d9f02cdbebde1432433d8fa85f69ec22548ae694da118d1",
-    ".governance/prune_merged_worktrees.py": "9444fb1e6970c997f5c19f6fba3c272de3dd8e7fc28f9c2088c7bf6d778cc699",
+    ".governance/prune_merged_worktrees.py": "fd00369321c3f581e56818e2f7369f4dd19dbd7b88fec605b92987f6efd18762",
     ".governance/remediation-intent.schema.json": "844f834775174b4c0e10f4530f5ac66f918a6f315428d3d70c884b688832d29e",
     ".governance/remediation-intent.template.dsl.json": "a3eb01c54fe678f3fcebb88103ac4eb02f5dd24016b2ba9552814b5e442dfb34",
     ".governance/remediation_intent.py": "351e8c7bc86952ed6e5ebb90076c1627cf1770cda0e25787e46690d6b04dd22c",
@@ -135,7 +135,7 @@
     "id": "wellmanifest/new-project",
     "publicationStatus": "published",
     "sourceRepository": "wellmanifest/new-project",
-    "sourceRevision": "979fd2f77478cdd85b0880671ec61baba47de52f",
-    "version": "0.20.177"
+    "sourceRevision": "02a665282d32d634028b1ca99036c3ce07821741",
+    "version": "0.20.178"
   }
 }
