@@ -1,4 +1,4 @@
-# PERSONAUTHDOCS-SITE-MISSING: Zbudowana witryna `site/` jest nieobecna lub niekompletna
+# PERSONAUTHDOCS-SITE-MISSING: Zbudowana witryna site/ jest nieobecna lub niekompletna
 
 ## Error DSL
 
