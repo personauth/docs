@@ -1,40 +1,17 @@
 # docs.personauth.com
 
-Static documentation for **Personauth** — the OIDC provider and RFC 8628 device grant for the Heyasa
-ecosystem. Every fact here is taken from the provider implementation (`Provider`, `DeviceGrant`,
-`Client`), not from prose.
+Dokumentacja dostawcy tożsamości **PersonAuth** ([personauth.com](https://personauth.com)) dla ekosystemu Heyasa, publikowana pod adresem [docs.personauth.com](https://docs.personauth.com/) za pomocą MkDocs Material.
 
-```
-index.html             what it is, endpoints, lifetimes, two ways in
-assets/style.css       one stylesheet, no JavaScript, no build step
-docs/oidc.html         endpoints, discovery metadata, authorization code + PKCE
-docs/device.html       device grant: 600 s, interval 5 s, 10/IP/hour, error handling
-docs/clients.html      PHP client, JavaScript PKCE, Python device grant, client config
-```
+- [Spis dokumentacji (`docs/README.md`)](docs/README.md)
+- [Katalog błędów operacyjnych (`errors/README.md`)](errors/README.md)
+- [Instrukcja wdrożenia na Plesk (`deploy/README.md`)](deploy/README.md)
 
-## Publishing
+## Budowanie i publikacja
 
 ```bash
-DOCS_OWNER=personauth.com_q84skh7dtn8 \
-DOCS_ROOT=/var/www/vhosts/personauth.com/docs.personauth.com \
-DOCS_DOMAIN=docs.personauth.com ./scripts/publish.sh
+make build
+./deploy/deploy-docs.sh --ticket ticket-NNN
+./deploy/deploy-docs.sh --ticket ticket-NNN --apply
 ```
 
-This site is written by hand from the provider implementation (`Provider`, `DeviceGrant`, `Client`), so
-there is no contract to sync — review `<code>Provider::ENDPOINTS</code>`/TTLs and the device constants when
-the implementation changes.
-
-> This vhost has a **non-standard DocumentRoot**: the domain directory itself, not `httpdocs`.
-
-## Serving it
-
-`docs.personauth.com` resolves to the Plesk host (`217.160.250.222`). Copy this site into the vhost's
-document root and the domain serves it directly:
-
-```bash
-git clone https://github.com/personauth/docs.git /tmp/personauth-docs
-rsync -a --delete /tmp/personauth-docs/ /var/www/vhosts/personauth.com/docs.personauth.com/httpdocs/
-```
-
-Cross-links: <https://docs.lockerless.com/> documents the consumer side (vault sessions, device login in
-the CLI, leases).
+Domyślny transport używa krótkotrwałego certyfikatu SSH (`personauth-ssh-cert` dla akcji `deploy-docs` na `deploy@prototypowanie.pl`), bez długotrwałych kluczy i bez zapisywania sekretów w repozytorium.
