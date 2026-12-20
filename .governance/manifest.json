@@ -98,7 +98,9 @@
           "compose*.yml",
           "compose*.yaml",
           "infra/**",
-          ".github/workflows/**"
+          ".github/workflows/**",
+          "Makefile",
+          "deploy/**"
         ]
       },
       "integration": {
@@ -124,7 +126,10 @@
           "events/**",
           "error/**",
           "models/**",
-          "proto/**"
+          "proto/**",
+          "mkdocs.yml",
+          "overrides/**",
+          "requirements.txt"
         ]
       },
       "interfaces": {
