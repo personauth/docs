@@ -3,7 +3,7 @@
 ## Error DSL
 
 ```log-error-dsl
-{"category":"DEPENDENCY","causes":["Narzędzie `personauth-ssh-cert` nie jest zainstalowane w `PATH` na hoście operatorskim."],"code":"PERSONAUTHDOCS-CERT-MISSING","doNot":["Nie zastępuj certyfikatu krótkotrwałego długotrwałym kluczem `root`."],"meaning":"Tryb `cert` wymaga lokalnego generatora krótkotrwałych certyfikatów SSH.","owner":"service:personauth-docs","relatedEventTypes":["dependency_failed","error_raised"],"remediation":["Zainstaluj `personauth-ssh-cert` zgodnie z `deploy/ssh-ca.md` lub sprawdź `PATH`."],"schema":"wellmanifest.logs/error/v1","severity":"ERROR","title":"Brak narzędzia personauth-ssh-cert","verification":["Sprawdź `command -v personauth-ssh-cert` i uruchom dry-run `deploy/deploy-docs.sh --ticket ticket-001`."],"version":1}
+{"category":"DEPENDENCY","causes":["Narzędzie `personauth-ssh-cert` nie jest zainstalowane w `PATH` na hoście operatorskim."],"code":"PERSONAUTHDOCS-CERT-MISSING","doNot":["Nie zastępuj certyfikatu krótkotrwałego długotrwałym kluczem `root`."],"meaning":"Tryb `cert` wymaga lokalnego generatora krótkotrwałych certyfikatów SSH.","owner":"service:personauth-docs","relatedEventTypes":["validation_failed","error_raised"],"remediation":["Zainstaluj `personauth-ssh-cert` zgodnie z `deploy/ssh-ca.md` lub sprawdź `PATH`."],"schema":"wellmanifest.logs/error/v1","severity":"ERROR","title":"Brak narzędzia personauth-ssh-cert","verification":["Sprawdź `command -v personauth-ssh-cert` i uruchom dry-run `deploy/deploy-docs.sh --ticket ticket-001`."],"version":1}
 ```
 
 ## Situation
@@ -29,4 +29,4 @@ Tryb `cert` wymaga lokalnego generatora krótkotrwałych certyfikatów SSH.
 
 ## Related events
 
-`dependency_failed`, `error_raised`
+`validation_failed`, `error_raised`
