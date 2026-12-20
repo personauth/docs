@@ -1,4 +1,4 @@
-# PERSONAUTHDOCS-CERT-MISSING: Brak narzędzia `personauth-ssh-cert`
+# PERSONAUTHDOCS-CERT-MISSING: Brak narzędzia personauth-ssh-cert
 
 ## Error DSL
 
