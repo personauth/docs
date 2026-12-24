@@ -46,13 +46,14 @@ stateDiagram-v2
 | Artifact | Lifetime | Replay protection |
 | --- | --- | --- |
 | Authorization code | 120 s | single use (`used` flag) |
-| Web access token | 3 600 s | revocable, `client_id` bound |
-| Device access token | 2 592 000 s (30 days) | revocable, `client_id` bound |
+| Web access token | 3 600 s | revocable, `aud` names the client |
+| Device access token | 2 592 000 s (30 days) | revocable, `aud` names the client |
 | Portal session cookie | 2 592 000 s (30 days) | server-side session record |
 
 Access tokens are opaque and stored only as a SHA-256 hash. `/oauth/userinfo`
-rejects a token that is revoked or expired, and a token minted for another client
-is refused.
+rejects a token that is revoked or expired. It does **not** know which application
+is asking, so it answers for a token issued to another client too. The
+application has to compare `aud` with its own `client_id`.
 
 ## Revocation
 
@@ -82,6 +83,8 @@ revoking its device token; there is no other way to shorten its 30-day life.
 | Compare `state` before exchanging the code | blocks login CSRF |
 | Send the exact registered `redirect_uri` | prevents an open redirect |
 | Keep the `code_verifier` server-side or in `sessionStorage` | PKCE is the only proof of possession for public clients |
+| Refuse a token whose `aud` is not your `client_id` | another application's token must not sign anyone in to yours |
+| Never print or log `device_code`, `code_verifier` or an access token | whoever reads the log can finish the login or use the token |
 | Store access tokens with owner-only permissions or in the keychain | a bearer token is as sensitive as a password |
 | Call `/oauth/revoke` on logout | tokens live up to 30 days |
 | Reject a response whose `iss` is not `https://personauth.com` | prevents issuer mix-up |

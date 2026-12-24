@@ -41,7 +41,7 @@
 | Command ID | Method | Endpoint | Idempotency | UI Trigger | Side Effects |
 | --- | --- | --- | --- | --- | --- |
 | `personauth.oauth.authorize` | `POST` | `/oauth/authorize` | Single-use PKCE auth code per submission | Approve sign-in form | Mints short-lived code bound to `code_challenge` and optional SSO memory. |
-| `personauth.oauth.token` | `POST` | `/oauth/token` | Single-use code consumption; safe `slow_down` retries | OAuth client callback / CLI poll | Consumes code or device grant; issues JWT access and ID tokens. |
+| `personauth.oauth.token` | `POST` | `/oauth/token` | Single-use code consumption; safe `slow_down` retries | OAuth client callback / CLI poll | Consumes code or device grant; issues an opaque access token; there is no ID token. |
 | `personauth.oauth.device` | `POST` | `/oauth/device` | Client rate-limited grant creation | CLI device login start | Allocates short-lived `device_code` and `user_code`. |
 | `personauth.oauth.revoke` | `POST` | `/oauth/revoke` | RFC 7009 idempotent revocation | `Wyloguj` / client sign-out | Revokes token so future lookups fail closed. |
 | `personauth.devices.ticket` | `POST` | `/api/v1/trusted-devices/ticket` | Rate-limited single-use ticket | Trusted device / QR handoff | Issues single-use enrollment ticket for the same authenticated user. |

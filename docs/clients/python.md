@@ -69,6 +69,11 @@ token_response = client.exchange_code(
 claims = client.userinfo(token_response["access_token"])
 ```
 
+!!! warning "The client does not compare the audience"
+    `userinfo()` requires only `sub`. When someone sends you a token, check it
+    yourself: `claims.get("aud") == client.client_id` and
+    `claims.get("iss") == "https://personauth.com"`. Refuse it otherwise.
+
 ## Device login with the standard library
 
 If you cannot install `personauth/python` in a minimal container, the protocol-only
@@ -145,6 +150,8 @@ if __name__ == "__main__":
 | Rule | Why |
 | --- | --- |
 | Poll no faster than `interval` (5 s) and back off on `slow_down` | the server rate-limits per IP |
+| Never print or log `device_code` or the token | whoever reads it can collect or use the token |
+| Refuse claims whose `aud` is not your `client_id` | userinfo also answers for tokens of other applications |
 | Store the access token with owner-only permissions (`0600`) or in the keychain | it is a 30-day bearer credential |
 | Call `/oauth/revoke` on logout | the device token cannot be shortened otherwise |
 | Treat the token as opaque | resolve the identity through `/oauth/userinfo` |

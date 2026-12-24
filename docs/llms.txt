@@ -3,7 +3,8 @@
 > personauth is the identity provider of the Heyasa ecosystem: people sign in once with a one-time e-mail
 > code (no passwords), and every website, CLI and agent trusts the same identity instead of shipping its
 > own login. It is an OpenID Connect provider (authorization code + PKCE S256) with an RFC 8628 device
-> grant for CLIs. Issuer: https://personauth.com.
+> grant for CLIs. Access tokens are opaque and there is no ID token: read the identity from
+> /oauth/userinfo and refuse it unless `aud` is your client_id. Issuer: https://personauth.com.
 
 ## Documentation
 

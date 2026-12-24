@@ -50,9 +50,16 @@ no longer control.
 
 ## Can another service read my data?
 
-No. Every service gets its own scoped token, `/oauth/userinfo` returns only
-`sub`, `email` and `email_verified`, and a token minted for one client is refused
-for another.
+Not your data in personauth. Every service gets its own token, and
+`/oauth/userinfo` returns only the subject, the e-mail address and facts about the
+token itself: `iss`, `aud`, `tenant`, `client_id`, `scope` and `exp`. A service must
+refuse a token whose `aud` names another client; personauth cannot do that for it.
+See [userinfo](oidc.md#userinfo).
+
+## Is there an ID token?
+
+No. The access token is opaque and `/oauth/token` returns no `id_token`. Read the
+identity from `/oauth/userinfo`.
 
 ## Which endpoints should I hardcode?
 

@@ -1,8 +1,8 @@
 # JavaScript client
 
-There is no JavaScript package to install: personauth is a standard OIDC
-provider, so a browser app uses the platform `fetch` and WebCrypto APIs. The
-snippets below are a complete authorization-code-with-PKCE implementation.
+There is no JavaScript package to install: a browser app uses the platform `fetch`
+and WebCrypto APIs. personauth issues no ID token, so the identity comes from
+`/oauth/userinfo`. The snippets below are a complete authorization-code-with-PKCE implementation.
 
 !!! note "Public client"
     A browser app cannot keep a secret. Register it as a public client
@@ -67,16 +67,19 @@ async function finishLogin() {
       code_verifier: verifier,
     }),
   });
-  if (!response.ok) throw new Error(JSON.stringify(await response.json()));
+  if (!response.ok) throw new Error((await response.json()).error);
 
   const { access_token } = await response.json();
   sessionStorage.removeItem('pa_state');
   sessionStorage.removeItem('pa_verifier');
 
-  const who = await fetch(`${ISSUER}/oauth/userinfo`, {
+  const reply = await fetch(`${ISSUER}/oauth/userinfo`, {
     headers: { Authorization: `Bearer ${access_token}` },
-  }).then((r) => r.json());
-  // { sub, email, email_verified }
+  });
+  if (!reply.ok) throw new Error('invalid_token');
+  const who = await reply.json();
+  if (who.iss !== ISSUER || who.aud !== CLIENT_ID) throw new Error('invalid_audience');
+  // { iss, sub, aud, tenant, email, email_verified, client_id, scope, exp }
   return who;
 }
 ```
@@ -88,6 +91,7 @@ async function finishLogin() {
 | Compare `state` before exchanging the code | blocks login CSRF |
 | Keep the `verifier` in `sessionStorage`, never in the URL | PKCE secret stays in the tab |
 | Reject a response whose `iss` differs | prevents an issuer mix-up |
+| Reject an identity whose `aud` is not your `client_id` | userinfo also answers for tokens of other applications |
 | Send `redirect_uri` again at `/oauth/token` | it must match the authorized request byte for byte |
 | Never cache the access token in `localStorage` | it is a bearer credential; keep it in memory or the app session |
 

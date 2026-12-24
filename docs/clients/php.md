@@ -64,7 +64,8 @@ whose `iss` is not the configured issuer, forwards `error` responses as
 | `new Client($issuer, $clientId, $redirectUri, $clientSecret = '', ?callable $transport = null, int $cacheSeconds = 60)` | Configure the client. `$transport` is injectable for tests. |
 | `begin(string $scope = 'openid email'): array` | Returns `['url', 'state', 'verifier']`; redirect the user to `url`. |
 | `finish(array $query, string $expectedState, string $verifier): array` | Completes the login and returns the identity. |
-| `userinfo(string $accessToken): array` | Calls `/oauth/userinfo` for an existing token. |
+| `userinfo(string $accessToken): array` | Calls `/oauth/userinfo` for an existing token and refuses a token of another client. |
+| `verify(string $accessToken): VerifiedIdentity` | Also requires `exp` and checks the issuer, audience and tenant. Use it for tokens that others send you. |
 
 Userinfo responses are cached for `$cacheSeconds` (default 60) per token inside
 the client instance.
