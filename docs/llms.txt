@@ -31,4 +31,4 @@
 ## Consumers
 
 - [Lockerless](https://docs.lockerless.com/): a vault that uses this provider for its console session and runs
-  its own device flow for the CLI — API at [api.lockerless.com](https://api.lockerless.com/docs/)
+  its own device flow for the CLI — API at [api.lockerless.com](https://api.lockerless.com/)

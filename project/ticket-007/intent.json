@@ -30,7 +30,7 @@
       "Change the provider, a client library or the live site.",
       "Announce new capabilities."
     ],
-    "complexity": "S",
+    "complexity": "L",
     "estimatedMinutes": 20,
     "budgets": {
       "maxImplementationFiles": 10,
