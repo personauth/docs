@@ -68,8 +68,10 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code
 | --- | --- |
 | Not approved yet | `400` with `{"error": "authorization_pending"}` |
 | Polling too fast | `400` with `{"error": "slow_down"}` |
-| Approved | `access_token`, `token_type`, `expires_in` (2 592 000 s), `scope` |
-| Denied or expired | `400` with `{"error": "expired_token"}` / `access_denied` |
+| Approved | `access_token`, `token_type`, `expires_in` (2 592 000 s), `scope`, `sub`, `email`; no `id_token` |
+| Denied | `400` with `{"error": "access_denied"}`, once |
+| Expired | `400` with `{"error": "expired_token"}` |
+| Unknown, already used, or another client's code | `400` with `{"error": "invalid_grant"}` |
 
 Poll no faster than `interval` (5 s). The device code lives **600 s**.
 
@@ -88,15 +90,41 @@ The resulting access token is a normal bearer token: send it to
 the platform keychain or credential file with owner-only permissions and provide
 a `logout` that calls `/oauth/revoke`.
 
+!!! danger "The `device_code` is a secret"
+    Until the login ends, whoever holds the `device_code` can collect the access
+    token. Show the human only `user_code` and `verification_uri`. Never print or log
+    the whole reply, and never put the `device_code` or the token on a command line,
+    where other users of the computer can see it.
+
 ## Minimal shell example
 
+It needs `curl` and `jq`, shows only the user code, and stores the token in a file
+that only its owner can read.
+
 ```bash
-start=$(curl -sS https://personauth.com/oauth/device \
-  -d client_id=lockerless-cli -d 'scope=openid email')
-echo "$start"            # show user_code to the human
-sleep 5
-curl -sS https://personauth.com/oauth/token \
-  -d 'grant_type=urn:ietf:params:oauth:grant-type:device_code' \
-  -d "device_code=$(printf '%s' "$start" | sed -n 's/.*"device_code":"\([^"]*\)".*/\1/p')" \
-  -d client_id=lockerless-cli
+set -eu
+umask 077
+client=lockerless-cli
+issuer=https://personauth.com
+
+start=$(curl -sS "$issuer/oauth/device" -d "client_id=$client" -d 'scope=openid email')
+printf '%s' "$start" | jq -r '"Open \(.verification_uri) and enter \(.user_code)"'
+interval=$(printf '%s' "$start" | jq -r '.interval')
+
+while :; do
+  sleep "$interval"
+  reply=$(printf '%s' "$start" | jq -j '.device_code' |
+    curl -sS "$issuer/oauth/token" --data-urlencode 'device_code@-' \
+      -d 'grant_type=urn:ietf:params:oauth:grant-type:device_code' \
+      -d "client_id=$client")
+  case $(printf '%s' "$reply" | jq -r '.error // "ok"') in
+    ok) break ;;
+    authorization_pending) ;;
+    slow_down) interval=$((interval + 5)) ;;
+    *) printf '%s' "$reply" | jq -r '"Login failed: \(.error)"' >&2; exit 1 ;;
+  esac
+done
+
+printf '%s' "$reply" | jq -j '.access_token' > "$HOME/.$client.token"
+echo "Signed in."
 ```

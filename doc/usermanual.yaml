@@ -107,11 +107,11 @@ commands:
   - id: personauth.oauth.token
     method: POST
     endpoint: /oauth/token
-    description: Exchange an authorization code with PKCE code_verifier or a device_code for signed ID and access tokens.
+    description: Exchange an authorization code with PKCE code_verifier or a device_code for an opaque access token. No ID token is issued.
     idempotency: Authorization code and device_code exchanges are single-use on completion; pending device polls remain idempotent under slow_down intervals.
     side_effects:
       - Marks authorization code or approved device grant as consumed
-      - Issues signed JWT access and ID tokens
+      - Issues an opaque access token, stored only as a SHA-256 hash
     ui_trigger: Backend OAuth client callback or polling CLI after approval
     payload_schema:
       type: object

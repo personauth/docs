@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-007",
+  "summary": "Correct token handling and audience rules in the public docs",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-007/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "doc/**",
+    "docs/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "15550fe3e1465bd00df1eaed39d31c1a0006f4a2",
+    "targetBranch": "main",
+    "outcome": "The public docs describe tokens as the server issues them and never show how to leak one.",
+    "nonGoals": [
+      "Change the provider, a client library or the live site.",
+      "Announce new capabilities."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 10,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Correct statements against the provider source at personauth/php 104350a.",
+      "components": [
+        {
+          "name": "public-docs",
+          "paths": [
+            "docs/oidc.md",
+            "docs/security.md",
+            "docs/faq.md",
+            "docs/device-grant.md",
+            "docs/llms.txt",
+            "docs/clients/javascript.md",
+            "docs/clients/php.md",
+            "docs/clients/python.md",
+            "doc/usermanual.yaml",
+            "doc/USER_MANUAL.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "mkdocs build --strict"
+        ],
+        "evidence": "Builds without warnings."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "run the shell example against a local stub"
+        ],
+        "evidence": "Success and refusal; no secret in the output."
+      }
+    ]
+  }
+}

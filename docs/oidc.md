@@ -1,8 +1,14 @@
 # OIDC provider
 
-personauth is an OpenID Connect provider for the authorization code flow with
-PKCE. It publishes RFC 8414 / OIDC discovery metadata and issues bearer access
-tokens that are introspected through `/oauth/userinfo`.
+personauth is an OAuth 2.0 provider for the authorization code flow with PKCE,
+with OIDC discovery and `/oauth/userinfo`. It publishes RFC 8414 / OIDC discovery
+metadata and issues opaque bearer access tokens.
+
+!!! warning "There is no ID token"
+    `/oauth/token` never returns an `id_token`, and the access token is not a JWT.
+    The identity comes only from `/oauth/userinfo`. A library that requires an ID
+    token does not work here without that option turned off. A `nonce` sent to
+    `/oauth/authorize` is not returned; `state` and PKCE bind the response instead.
 
 ## Discovery
 
@@ -113,7 +119,9 @@ Response:
   "access_token": "<opaque bearer token>",
   "token_type": "Bearer",
   "expires_in": 3600,
-  "scope": "openid email"
+  "scope": "openid email",
+  "sub": "user identifier",
+  "email": "person@example.com"
 }
 ```
 
@@ -138,9 +146,14 @@ Authorization: Bearer <access_token>
 }
 ```
 
-A token minted for another client is rejected: the access token stays bound to
-the `client_id` that obtained it. `exp` is a Unix timestamp, so the token's
-remaining life is visible without another round trip.
+`tenant` is `null` when the client has no tenant. `exp` is a Unix timestamp, so
+the token's remaining life is visible without another round trip.
+
+!!! danger "Check `aud` in your application"
+    `/oauth/userinfo` answers for every valid token, also one issued to another
+    client. If you accept a token that someone sends you, compare `aud` with your
+    own `client_id` and refuse it when they differ. Otherwise a token from any
+    other application signs its owner in to yours. Check `iss` and `exp` as well.
 
 ## Lifetimes
 
