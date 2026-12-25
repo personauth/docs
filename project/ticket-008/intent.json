@@ -1,0 +1,79 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-008",
+  "summary": "Describe agent access with a status for each capability (pa-doc-02)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "TODO.md",
+    "docs/agents.md",
+    "docs/index.md",
+    "docs/llms.txt",
+    "mkdocs.yml",
+    "project/TICKETS.md",
+    "project/ticket-008/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "3278be099c86644abbebc47f76dc8495eeb6d546",
+    "targetBranch": "main",
+    "outcome": "Readers can tell which agent access functions work today.",
+    "nonGoals": [
+      "Change the provider or register a client.",
+      "Publish the site.",
+      "Announce CIBA or any other function that is not live."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "State a status for each capability from the live discovery document and the current source.",
+      "components": [
+        {
+          "name": "public docs",
+          "paths": [
+            "docs/agents.md",
+            "docs/index.md",
+            "docs/llms.txt",
+            "mkdocs.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "make build"
+        ],
+        "evidence": "docs/agents.md"
+      }
+    ]
+  }
+}
