@@ -11,6 +11,7 @@
 - [Overview](https://docs.personauth.com/): two ways to sign in, endpoints at a glance, quickstart
 - [OIDC provider](https://docs.personauth.com/oidc/): discovery, authorization request, token request, userinfo, errors
 - [Device login (RFC 8628)](https://docs.personauth.com/device-grant/): user code, polling, error handling
+- [Access for agents](https://docs.personauth.com/agents/): who decides what, status of each capability, rules for an agent
 - [Session service](https://docs.personauth.com/session-service/): hand a consumer a session, a grant and an artifact instead of credentials
 - [PHP client](https://docs.personauth.com/clients/php/) · [JavaScript](https://docs.personauth.com/clients/javascript/) · [Python](https://docs.personauth.com/clients/python/)
 - [Security and limits](https://docs.personauth.com/security/): one-time codes, device grant, token lifetimes, revocation

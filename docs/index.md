@@ -24,6 +24,7 @@ Your application keeps only its own session.
     `https://personauth.com/device`.
 
     [:octicons-arrow-right-24: Device login](device-grant.md)
+    [:octicons-arrow-right-24: Access for agents](agents.md)
 
 </div>
 
