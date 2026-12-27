@@ -38,7 +38,7 @@ stateDiagram-v2
     code_issued --> expired: 120 s pass
     token_issued --> userinfo: GET /oauth/userinfo
     token_issued --> revoked: POST /oauth/revoke
-    token_issued --> expired: 3600 s (web) / 2592000 s (device)
+    token_issued --> expired: up to 3600 s (web) / 2592000 s (device)
     revoked --> [*]
     expired --> [*]
 ```
@@ -46,8 +46,9 @@ stateDiagram-v2
 | Artifact | Lifetime | Replay protection |
 | --- | --- | --- |
 | Authorization code | 120 s | single use (`used` flag) |
-| Web access token | 3 600 s | revocable, `aud` names the client |
-| Device access token | 2 592 000 s (30 days) | revocable, `aud` names the client |
+| Web access token | at most 3 600 s from the approval | revocable, `aud` names the client |
+| Service token | 900 s by default, at most 3 600 s | revocable, `sub` starts with `service:` |
+| Device access token | 2 592 000 s (30 days), or less for a client with a lower limit | revocable, `aud` names the client |
 | Portal session cookie | 2 592 000 s (30 days) | server-side session record |
 
 Access tokens are opaque and stored only as a SHA-256 hash. `/oauth/userinfo`
@@ -64,8 +65,9 @@ Content-Type: application/x-www-form-urlencoded
 token=<access token>&client_id=lockerless-cli
 ```
 
-Revocation marks the token unusable immediately. Log out a lost CLI or agent by
-revoking its device token; there is no other way to shorten its 30-day life.
+Revocation marks the token unusable immediately. To cut off a lost CLI or agent without
+its token, sign in at [personauth.com](https://personauth.com/) and press **Odetnij** next to it
+in the list of applications and agents. This ends all its tokens for your account.
 
 ## Transport and exposure
 

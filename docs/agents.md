@@ -36,27 +36,31 @@ operation (`403`).
 
 ## Status of each capability
 
-Checked on **2026-12-25** against the live
-[discovery document](https://personauth.com/.well-known/openid-configuration) and the current source.
+Checked on **2026-12-27** against the live
+[discovery document](https://personauth.com/.well-known/openid-configuration) and the version of the
+source that was deployed that day.
 
-- **Live**: personauth.com advertises it.
-- **Source only**: merged, but not confirmed on personauth.com. Do not rely on it yet.
+- **Live**: personauth.com advertises it, or it was used there.
+- **Deployed**: part of the version on personauth.com, tested in the source but not yet used there
+  to the end by us. Test it with your client before you rely on it.
 - **Not available**: personauth.com does not advertise it.
 
 | Capability | Status | Notes |
 | --- | --- | --- |
-| [Device login](device-grant.md) (RFC 8628) | Live | one approval per login; the token lives up to 30 days |
+| [Device login](device-grant.md) (RFC 8628) | Live | one approval per login; the token lives up to 30 days, the operator can set less for a client |
 | [Revocation](security.md#revocation) | Live | `/oauth/revoke` ends a token at once |
-| List of connected agents in the account, with a button to cut one off | Source only | until then, only the holder of the token can end its access |
-| No e-mail address for a token without the `email` scope | Source only | until then, treat the address as visible to every agent |
+| List of connected agents in the account, with a button to cut one off | Deployed | ends all tokens of that agent for the account |
+| No e-mail address for a token without the `email` scope | Deployed | |
+| [Shorter access](oidc.md#ask-for-less-access) with `duration_seconds` | Deployed | browser login only, at most one hour; personauth.com refuses a wrong duration |
+| [Service token](oidc.md#service-token) (`client_credentials`) | Live | advertised; the operator allows it for each client; it names no person |
 | Approval on a second device ([CIBA](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html)) | Not available | planned after the device login pilot |
-| Token for one resource ([RFC 8707](https://www.rfc-editor.org/rfc/rfc8707)) | Not available | the application must check `aud` itself |
+| [Token for one resource](oidc.md#ask-for-less-access) (RFC 8707) | Deployed | personauth.com refuses a resource that is not registered; browser login and service tokens, not device login; the application must check `resource` and `aud` itself |
 | Delegation by token exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)) | Not available | |
 | Self-registration of clients ([RFC 7591](https://www.rfc-editor.org/rfc/rfc7591)) | Not available | the operator registers each agent |
 
 personauth is therefore not a ready authorization server for remote
-[MCP](https://modelcontextprotocol.io/specification/) clients that expect a token for one
-resource or register themselves.
+[MCP](https://modelcontextprotocol.io/specification/) clients that register themselves. The operator
+must register each client and its resources first.
 
 ## Example: Taskinity
 
@@ -68,7 +72,9 @@ is read for every request, so removing a grant works at once.
 | Step | Status |
 | --- | --- |
 | Device login, one read-only project, refusal and revocation | tested on one computer with a local copy of the portal: 20 of 20 checks |
-| The client `taskinity-agent` on personauth.com | not registered; the server answers `invalid_client` |
+| The client `taskinity-agent` on personauth.com | registered |
+| Device login on personauth.com, reading the tickets of one project, revocation | done on 2026-12-27; after the revocation the token was refused |
+| Writing a ticket as an agent | not tested |
 | Login of a hosted cloud agent | not tested |
 
 ## Rules for an agent

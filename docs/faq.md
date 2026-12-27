@@ -28,9 +28,9 @@ wrong attempts. Request a new one. Repeated failures from one IP are blocked for
 
 ## Is there a refresh token?
 
-No. A web access token lives one hour; after that, start the login again. If the
+No. A web access token lives at most one hour; after that, start the login again. If the
 personauth.com session cookie is still valid, the user is redirected back without
-another code. Device tokens live 30 days and are revoked explicitly on logout.
+another code. Device tokens live up to 30 days and are revoked explicitly on logout.
 
 ## How do I add a new website or CLI?
 
@@ -44,9 +44,9 @@ Public clients (browsers, CLIs, agents) must not receive a secret.
 
 ## How do I log out a device?
 
-Call `/oauth/revoke` with the device token, or ask the operator to revoke it.
-Because device tokens live 30 days, revoking is the only way to end a session you
-no longer control.
+Call `/oauth/revoke` with the device token. If you no longer have the token, sign in at
+[personauth.com](https://personauth.com/) and press **Odetnij** next to the application
+in the list of applications and agents. Device tokens can live 30 days, so do not wait for them to expire.
 
 ## Can another service read my data?
 
