@@ -28,7 +28,8 @@ Both documents are identical:
   "response_types_supported": ["code"],
   "grant_types_supported": [
     "authorization_code",
-    "urn:ietf:params:oauth:grant-type:device_code"
+    "urn:ietf:params:oauth:grant-type:device_code",
+    "client_credentials"
   ],
   "code_challenge_methods_supported": ["S256"],
   "token_endpoint_auth_methods_supported": ["none", "client_secret_post", "client_secret_basic"],
@@ -87,6 +88,25 @@ values. Only `openid`, `email` and `profile` are accepted scopes.
 The user authenticates at personauth with a one-time e-mail code and is then
 redirected back to the registered `redirect_uri` with `code` and `state`.
 
+### Ask for less access
+
+Four optional parameters narrow the access. The person sees them on the consent screen, and they
+are fixed at approval.
+
+| Parameter | Rule |
+| --- | --- |
+| `duration_seconds` | from 60 to 3600, or less if the operator set a lower limit for the client |
+| `resource` | one HTTPS address that the operator registered for the client ([RFC 8707](https://www.rfc-editor.org/rfc/rfc8707)) |
+| `authorization_details` | a JSON list of at most 10 entries, each with a `type` that the operator registered for the client ([RFC 9396](https://www.rfc-editor.org/rfc/rfc9396)) |
+| `tenant` | must equal the tenant of the client; any other value is refused with `invalid_tenant` |
+
+A request with a `resource`, with `authorization_details` or with a shorter duration always asks
+the person, also when they approved this client before. The device grant does not take these
+parameters.
+
+The time counts **from the approval**, not from the token request. If the person approves 600
+seconds and the application exchanges the code 20 seconds later, `expires_in` is 580.
+
 ## Token request
 
 === "Confidential client"
@@ -125,6 +145,28 @@ Response:
 }
 ```
 
+`email` is present only when the granted scope contains `email`. `resource` and
+`authorization_details` are present when they were granted.
+
+## Service token
+
+A confidential client that the operator allowed to use it can get a token for itself, without a
+person:
+
+```http
+POST /oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+&client_id=<client id>
+&client_secret=<secret>
+&scope=<registered service scope>
+```
+
+The token lives 900 seconds, or the time that the operator set, up to 3600 seconds. In userinfo
+its `sub` is `service:<client id>` and `actor_type` is `service`. It has no `email`. Do not treat
+such a token as a signed-in person.
+
 ## Userinfo
 
 ```http
@@ -147,7 +189,11 @@ Authorization: Bearer <access_token>
 ```
 
 `tenant` is `null` when the client has no tenant. `exp` is a Unix timestamp, so
-the token's remaining life is visible without another round trip.
+the token's remaining life is visible without another round trip. `email` and `email_verified`
+are missing when the scope has no `email`. A token for one resource also has `resource`, and one with
+detailed permissions has `authorization_details`.
+
+If the operator moves a client to another tenant, its earlier web tokens stop working.
 
 !!! danger "Check `aud` in your application"
     `/oauth/userinfo` answers for every valid token, also one issued to another
@@ -160,8 +206,9 @@ the token's remaining life is visible without another round trip.
 | Artifact | Lifetime |
 | --- | --- |
 | Authorization code | **120 s**, single use |
-| Web access token (`authorization_code`) | **3600 s** |
-| Device access token (`device_code`) | **2 592 000 s** (30 days) |
+| Web access token (`authorization_code`) | at most **3600 s**, counted from the approval |
+| Service token (`client_credentials`) | **900 s** by default, at most 3600 s |
+| Device access token (`device_code`) | **2 592 000 s** (30 days), or less if the operator set it for the client |
 | Portal session cookie | **2 592 000 s** (30 days) |
 
 ## Errors

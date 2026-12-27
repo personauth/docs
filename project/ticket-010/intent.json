@@ -1,0 +1,81 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-010",
+  "summary": "Describe the token functions of the deployed version (pa-doc-03)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-010/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/agents.md",
+    "docs/faq.md",
+    "docs/llms.txt",
+    "docs/oidc.md",
+    "docs/security.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "fd23d332ee49ba502335a96d8dbdd06b91e84210",
+    "targetBranch": "main",
+    "outcome": "The documentation describes the token functions of the deployed version.",
+    "nonGoals": [
+      "Change the provider or register a client.",
+      "Publish the site.",
+      "Claim that a deployed function was tested on personauth.com when it was not."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Describe the deployed source and mark what was not tested on the live server.",
+      "components": [
+        {
+          "name": "public docs",
+          "paths": [
+            "docs/agents.md",
+            "docs/faq.md",
+            "docs/llms.txt",
+            "docs/oidc.md",
+            "docs/security.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "make build"
+        ],
+        "evidence": "docs/oidc.md"
+      }
+    ]
+  }
+}
