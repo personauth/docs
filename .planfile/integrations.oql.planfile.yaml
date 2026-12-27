@@ -1,0 +1,5 @@
+integrations:
+  github:
+    repo: personauth/docs
+    sync:
+      enqueue_on_done: true
