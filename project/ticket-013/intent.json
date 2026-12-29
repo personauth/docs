@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-013",
+  "summary": "publish versioned criterion evidence r62-readback.json for pa-doc-01 and pa-doc-02",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-013/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/r62-readback.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9ad0ad307294d0b683a568fc19c26c87809759d3",
+    "targetBranch": "main",
+    "outcome": "Publish versioned criterion evidence docs/evidence/r62-readback.json (wellmanifest.urg/criterion-evidence-record/v1alpha1) binding pa-doc-01#primary (PR #20) and pa-doc-02#primary (PR #18) to independently reviewed merge_commit fixture SHA-256 digests, preserving acceptance_granted=false and production_gate=HOLD.",
+    "nonGoals": [
+      "Do not bind pa-doc-02#history-0, pa-doc-02#r66-qr-session, or pa-doc-03 without live deployment/QR evidence.",
+      "Do not modify docs markdown content or grant acceptance_granted / execution authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Follow the standard wellmanifest.urg/criterion-evidence-record/v1alpha1 schema pinned to independently reviewed merged PR fixture blob digests.",
+      "components": [
+        {
+          "name": "personauth-docs-criterion-evidence",
+          "paths": [
+            "docs/evidence/r62-readback.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "docs/evidence/r62-readback.json"
+      }
+    ]
+  }
+}
