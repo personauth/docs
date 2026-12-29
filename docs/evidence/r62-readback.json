@@ -28,20 +28,6 @@
       "authority": false,
       "acceptance_granted": false,
       "production_gate": "HOLD"
-    },
-    {
-      "criterion_id": "personauth/docs/pa-doc-02#primary:bf307d63be8b36a9",
-      "criterion_version": 1,
-      "criterion_sha256": "bf307d63be8b36a9474ced1146ecd1299697ed8b2e3e541d99156944553330dc",
-      "inventory": "development/walidacja/r618/criterion-inventory.json",
-      "source": "github.com/personauth/docs/pull/18@58b6705a6b340ee1bb8fe74fb3c53e8461c94872",
-      "observed_at": "2026-12-25T22:23:12Z",
-      "review_id": "PRR_kwDOWIM37M8AAAABhBExeA",
-      "actor": "tom-sapletta-com",
-      "verifier_actor": "app/ifuri-validator-agent",
-      "authority": false,
-      "acceptance_granted": false,
-      "production_gate": "HOLD"
     }
   ]
 }

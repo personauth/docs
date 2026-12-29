@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-014",
+  "summary": "split r62-readback criterion evidence into single-task envelopes for pa-doc-01 and pa-doc-02",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-014/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/r62-readback.json",
+    "docs/evidence/r62-readback-padoc02.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "74d024697c44c25944a97cbbbc7ac83bf0d7320d",
+    "targetBranch": "main",
+    "outcome": "Split docs/evidence/r62-readback.json into single-task wellmanifest.urg/criterion-evidence-record/v1alpha1 envelopes: docs/evidence/r62-readback.json for pa-doc-01 (PR #20) and docs/evidence/r62-readback-padoc02.json for pa-doc-02 (PR #18), preserving exact at-merge fixture SHA-256 digests, acceptance_granted=false, and production_gate=HOLD.",
+    "nonGoals": [
+      "Do not modify docs markdown content.",
+      "Do not grant acceptance_granted or execution authority.",
+      "Do not change UR-01 or PLF-005 HOLD status."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Emit one single-task wellmanifest.urg/criterion-evidence-record/v1alpha1 JSON file per task_ref pinned to its own merged PR and fixture blob SHA-256 digests to eliminate multi-task envelope header collisions.",
+      "components": [
+        {
+          "name": "personauth-docs-criterion-evidence",
+          "paths": [
+            "docs/evidence/r62-readback.json",
+            "docs/evidence/r62-readback-padoc02.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "docs/evidence/r62-readback.json"
+      }
+    ]
+  }
+}
